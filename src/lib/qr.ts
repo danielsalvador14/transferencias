@@ -11,9 +11,16 @@ export const MAX_COVERED = 0.09;
 /**
  * Tamaño máximo del recuadro central (% del ancho del QR). Probado con jsQR sobre una
  * CLABE (QR versión 2, 25 módulos): hasta 26 % tapa el 7.8 % y se lee aunque el centro
- * quede todo negro; con 30 % tapa el 13 % y deja de leerse.
+ * quede todo negro; con 30 % tapa el 13 % y deja de leerse. Con el enlace a la página
+ * «copiar» (versión 8 a 11) se leyó hasta con 30 %: el límite lo pone la CLABE sola.
  */
 export const QR_ICON_MAX_PCT = 26;
+
+/**
+ * Lado mínimo recomendado de cada módulo impreso (mm). Con el enlace a la página «copiar»
+ * el QR pasa de la versión 2 (25 módulos) a la 8–11 (49–61): a igual tamaño, módulos más chicos.
+ */
+export const QR_MIN_MODULE_MM = 0.6;
 
 export interface QrMatrix {
   /** Lado del símbolo en módulos, sin la zona blanca. */

@@ -210,7 +210,7 @@ export default function ControlPanel({
   const summaries: Partial<Record<PanelSectionId, string>> = {
     account: clabeOk ? `${account.bank || 'Banco'} · ${formatClabe(account.clabe, 'bank')}` : 'Revisa la CLABE',
     concept: example,
-    qr: qr.show ? `${qr.sizeCm.toFixed(1)} cm · ${qr.iconSource === 'none' ? 'sin ícono' : 'con ícono'}` : 'Oculto',
+    qr: qr.show ? `${qr.content === 'link' ? 'Enlace' : 'Solo CLABE'} · ${qr.sizeCm.toFixed(1)} cm · ${qr.iconSource === 'none' ? 'sin ícono' : 'con ícono'}` : 'Oculto',
     header: header.businessName || header.title,
     steps: steps.show ? `${steps.items.filter((s) => s.trim()).length} pasos` : 'Ocultas',
     style: `${settings.themeName} · ${settings.titleFont}`,
@@ -290,7 +290,7 @@ export default function ControlPanel({
 
       case 'qr':
         return (
-          <QrSection qr={qr} clabe={account.clabe} geo={geo} upload={images.qrIcon} onQr={(q) => set('qr', q)} onUpload={(logo) => onImage('qrIcon', logo)} />
+          <QrSection qr={qr} account={account} geo={geo} upload={images.qrIcon} onQr={(q) => set('qr', q)} onUpload={(logo) => onImage('qrIcon', logo)} />
         );
 
       case 'header':

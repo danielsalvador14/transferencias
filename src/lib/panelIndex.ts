@@ -56,6 +56,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
 
   // QR
   t('qr', 'Mostrar QR', 'codigo ocultar'),
+  t('qr', 'Contenido del QR', 'enlace link pagina copiar clabe titular nombre internet'),
   t('qr', 'Tamaño del QR', 'cm medida'),
   t('qr', 'Color del QR', 'modulos negro'),
   t('qr', 'Centro del QR', 'icono imagen logo ninguno'),

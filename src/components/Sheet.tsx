@@ -2,6 +2,7 @@ import { forwardRef, useLayoutEffect, useRef, type CSSProperties, type ReactNode
 import QrCode from './QrCode';
 import { LogoView } from './ImageUpload';
 import { digitsOnly, formatCard, formatClabe } from '../lib/banking';
+import { qrPayload } from '../lib/copyLink';
 import { conceptParts } from '../lib/concept';
 import { ensureContrast, readableText } from '../lib/colors';
 import { getFont } from '../lib/fonts';
@@ -147,7 +148,7 @@ const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet({ settings, 
                 flex: 'none',
               }}
             >
-              <QrCode value={clabe} cfg={qr} upload={images.qrIcon} />
+              <QrCode value={qrPayload(qr.content, account)} cfg={qr} upload={images.qrIcon} />
               {qr.caption.trim() && (
                 <div style={{ fontSize: pt(10), fontWeight: body.strong, color: '#374151', textAlign: 'center', maxWidth: `${qr.sizeCm}cm` }}>{qr.caption}</div>
               )}

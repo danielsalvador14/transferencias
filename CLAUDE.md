@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Diseñador de una hoja de datos para transferencia bancaria (React 19 + TypeScript +
-Vite + Tailwind 4): titular, banco, CLABE con QR, ejemplo de concepto e
+Vite + Tailwind 4): titular, banco, CLABE con QR (enlace a una página para copiarla), ejemplo de concepto e
 instrucciones, en carta u oficio, con exportación PNG a 360/720 DPI para imprenta.
 Ver `README.md` para uso y estructura.
 
@@ -57,6 +57,9 @@ App.tsx  ── estado: settings (Settings), images (logo + qrIcon), ancho del p
   └─ Sheet.tsx         (hoja a tamaño real en cm/pt; es el nodo que se exporta)
        ├─ encabezado, tarjeta de datos, concepto, pasos y pie (en el mismo archivo)
        └─ QrCode        QR en SVG + recuadro central (HTML encima del SVG)
+
+c/index.html + src/copy/main.ts  ── página «copiar» que abre el QR (segunda entrada de Vite)
+       lee el # con parseCopyHash y copia CLABE / titular; sin React ni peticiones
 ```
 
 `geo = getGeometry(page, dpi)` (`lib/dimensions.ts`) da medidas, px de exportación
@@ -68,7 +71,7 @@ y el tamaño máximo del QR. `Sheet` avisa con `onOverflow` si el contenido no c
 |-------------------------------|------------------------------|------------------------------|
 | `account` Datos bancarios     | `AccountSection`             | `account`                    |
 | `concept` Concepto            | ControlPanel                 | `concept`                    |
-| `qr` Código QR                | `QrSection`                  | `qr`, `images.qrIcon`        |
+| `qr` Código QR                | `QrSection`                  | `qr`, `images.qrIcon`, `account` (para el enlace) |
 | `header` Encabezado y logo    | ControlPanel + `ImageUpload` | `header`, `images.logo`      |
 | `steps` Instrucciones         | ControlPanel                 | `steps`, `footer`            |
 | `style` Colores y fuentes     | ControlPanel                 | `colors`, `themeName`, `titleFont`, `bodyFont`, `textScale` |
@@ -89,10 +92,17 @@ y el tamaño máximo del QR. `Sheet` avisa con `onOverflow` si el contenido no c
 
 - **CLABE, cuenta y tarjeta**: `lib/banking.ts`. El QR y la hoja usan `digitsOnly`; la
   agrupación (`formatClabe`) es solo visual: el QR siempre lleva los 18 dígitos juntos.
+- **Contenido del QR**: `lib/copyLink.ts`. `qrPayload` da el texto según `qr.content`:
+  `link` = `…/c/#c=<clabe>&n=<titular>` (datos solo en el `#`, nunca llegan al servidor) o
+  `clabe` = los 18 dígitos. La base sale de `location` si la app está publicada; en local
+  usa `PUBLISHED_COPY_URL`. `parseCopyHash` sanea lo que llega a la página «copiar»;
+  todo se pinta con `textContent`. La página se registra como entrada en `vite.config.ts`.
 - **QR**: `lib/qr.ts` (matriz con corrección H, hueco central alineado a módulos) y
   `components/QrCode.tsx`. **Delicado**: `QR_ICON_MAX_PCT` (26 %) salió de probar la
-  lectura con jsQR; con 30 % la CLABE deja de leerse. Cualquier cambio exige decodificar
-  el QR del PNG exportado y escanearlo con un celular.
+  lectura con jsQR; con 30 % la CLABE sola deja de leerse (con el enlace, versión 8 a 11,
+  aún se lee). El enlace hace el QR más denso: `QR_MIN_MODULE_MM` avisa si el módulo
+  impreso es chico. Cualquier cambio exige decodificar el QR del PNG exportado y
+  escanearlo con un celular.
 - **Concepto**: `lib/concept.ts` (`speiText`: mayúsculas, sin acentos ni signos; máximo
   40 caracteres). La fecha del ejemplo es la del día en que se abre la app.
 - **Colores**: `lib/colors.ts`. Todo color de texto de la hoja pasa por `ensureContrast`

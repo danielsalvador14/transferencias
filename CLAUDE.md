@@ -39,7 +39,83 @@ Resumen de lo que nunca se rompe:
 
 ## Mapa del código
 
-Pendiente: se escribe junto con la primera versión de la aplicación.
+Lista archivo por archivo: sección "Estructura" del `README.md`. Aquí va lo que
+no se ve en esa lista. **Si un cambio altera este mapa, actualízalo en el mismo
+merge request.**
+
+### Flujo de datos
+
+```
+App.tsx  ── estado: settings (Settings), images (logo + qrIcon), ancho del panel, fecha de hoy
+  │         persiste settings, cada imagen y el ancho del panel en localStorage
+  │         handlers: onPage, onImage, export, config (.json)
+  ├─ ControlPanel.tsx  (panel izquierdo; edita settings vía onSettings)
+  │    estado de UI: sección abierta (null = galería), búsqueda
+  │    ├─ PanelNav      galería, barra de sección, SearchBox y SearchResults
+  │    └─ renderSection(id)  cuerpo de la sección abierta (solo se monta esa)
+  ├─ PanelResizer.tsx  (divisor; ancho de 380 px a la mitad de la ventana)
+  └─ Sheet.tsx         (hoja a tamaño real en cm/pt; es el nodo que se exporta)
+       ├─ encabezado, tarjeta de datos, concepto, pasos y pie (en el mismo archivo)
+       └─ QrCode        QR en SVG + recuadro central (HTML encima del SVG)
+```
+
+`geo = getGeometry(page, dpi)` (`lib/dimensions.ts`) da medidas, px de exportación
+y el tamaño máximo del QR. `Sheet` avisa con `onOverflow` si el contenido no cabe.
+
+### Secciones del panel → componente → parte de `Settings`
+
+| Sección (`PanelSectionId`)    | Componente                   | Settings / estado            |
+|-------------------------------|------------------------------|------------------------------|
+| `account` Datos bancarios     | `AccountSection`             | `account`                    |
+| `concept` Concepto            | ControlPanel                 | `concept`                    |
+| `qr` Código QR                | `QrSection`                  | `qr`, `images.qrIcon`        |
+| `header` Encabezado y logo    | ControlPanel + `ImageUpload` | `header`, `images.logo`      |
+| `steps` Instrucciones         | ControlPanel                 | `steps`, `footer`            |
+| `style` Colores y fuentes     | ControlPanel                 | `colors`, `themeName`, `titleFont`, `bodyFont`, `textScale` |
+| `page` Hoja y margen          | `PageSection`                | `page`                       |
+| `config` Configuración        | `ConfigSection`              | todo (vía `lib/config.ts`)   |
+| Pie: avisos, calidad, descarga | ControlPanel → `App.onExport` | `exportDpi`                |
+
+### Buscador del panel
+
+- `lib/panelIndex.ts`: `SETTINGS_INDEX` (ajustes buscables) y `searchPanel` (sin acentos,
+  todas las palabras deben coincidir). Las acciones rápidas (`QuickAction`) se arman en
+  `ControlPanel` porque necesitan los handlers.
+- Saltar a un ajuste busca en el DOM `data-setting-label` igual al `label` del índice.
+  `Slider`, `ColorField`, `Toggle`, `FieldLabel` y `TextField` lo ponen solos (`anchor`
+  en `ui.tsx`); `ImageUpload` también. Para otros bloques se agrega el atributo a mano.
+
+### Dónde vive cada tema
+
+- **CLABE, cuenta y tarjeta**: `lib/banking.ts`. El QR y la hoja usan `digitsOnly`; la
+  agrupación (`formatClabe`) es solo visual: el QR siempre lleva los 18 dígitos juntos.
+- **QR**: `lib/qr.ts` (matriz con corrección H, hueco central alineado a módulos) y
+  `components/QrCode.tsx`. **Delicado**: `QR_ICON_MAX_PCT` (26 %) salió de probar la
+  lectura con jsQR; con 30 % la CLABE deja de leerse. Cualquier cambio exige decodificar
+  el QR del PNG exportado y escanearlo con un celular.
+- **Concepto**: `lib/concept.ts` (`speiText`: mayúsculas, sin acentos ni signos; máximo
+  40 caracteres). La fecha del ejemplo es la del día en que se abre la app.
+- **Colores**: `lib/colors.ts`. Todo color de texto de la hoja pasa por `ensureContrast`
+  o `readableText`. **Fuentes**: `lib/fonts.ts` (deben importarse ahí para salir en el PNG).
+- **Medidas e impresión**: `lib/dimensions.ts` y `lib/exportPng.ts` (html-to-image +
+  chunk pHYs). Cualquier cambio exige probar la exportación PNG.
+- **Saneado de datos externos**: `lib/config.ts` (`normalizeSettings`, `parseConfig`,
+  `sanitizeLogo`), `lib/svg.ts` (`sanitizeSvg`) y `fileToLogo` en `ImageUpload.tsx`.
+
+### Recetas
+
+- **Nuevo ajuste**: tipo en `types.ts` → valor en `DEFAULT_SETTINGS` → validación en
+  `normalizeSettings` (uniones de texto con `oneOf`; arreglos a mano, `mergeDeep` no los
+  toca) → control en el panel → entrada en `SETTINGS_INDEX` con la etiqueta exacta del
+  control → uso en `Sheet`.
+- **Nueva sección del panel**: id en `PanelSectionId` + entrada en `PANEL_SECTIONS`
+  → ícono en `SECTION_LOOK` (`PanelNav.tsx`) → caso en `renderSection` y resumen en
+  `summaries` (`ControlPanel`).
+- **Nuevo ícono del QR**: entrada en `QR_PRESETS` (`lib/qrIcons.ts`, viewBox 24 × 24,
+  formas rellenas); el botón aparece solo.
+- **Nuevo tema**: entrada en `THEMES` (`lib/colors.ts`); el botón y la acción rápida
+  aparecen solos.
+- **Nuevo banco**: entrada en `BANKS` (`lib/banking.ts`) con los 3 primeros dígitos.
 
 ## Notas del código
 

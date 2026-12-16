@@ -42,6 +42,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   t('account', 'Banco', 'institucion'),
   t('account', 'CLABE interbancaria', 'clabe 18 digitos verificador'),
   t('account', 'Agrupar CLABE', 'espacios bloques formato'),
+  t('account', 'Nota bajo la CLABE', 'junta sin espacios aviso escribir', 'Con la CLABE agrupada'),
   t('account', 'Mostrar número de cuenta', 'cuenta'),
   t('account', 'Número de cuenta', 'cuenta', 'Con «Mostrar número de cuenta»'),
   t('account', 'Mostrar tarjeta', 'tarjeta debito deposito oxxo'),
@@ -53,6 +54,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   t('concept', 'Nombre de ejemplo', 'juan cliente'),
   t('concept', 'Texto fijo al inicio', 'prefijo palabra negocio'),
   t('concept', 'Instrucción del concepto', 'texto explicacion'),
+  t('concept', 'Nota del concepto', 'acentos ñ enie aviso'),
 
   // QR
   t('qr', 'Mostrar QR', 'codigo ocultar'),

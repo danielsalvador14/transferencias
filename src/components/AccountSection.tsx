@@ -67,6 +67,9 @@ export default function AccountSection({ account, onAccount }: AccountSectionPro
         <Segmented options={GROUPINGS} value={account.clabeGrouping} onChange={(v) => set('clabeGrouping', v)} />
         <p className="mt-1 text-[10px] text-slate-500">«Por bloques» separa banco, plaza, cuenta y verificador. Solo cambia cómo se lee en la hoja; el QR siempre lleva los 18 dígitos juntos.</p>
       </div>
+      {account.clabeGrouping !== 'none' && (
+        <TextField label="Nota bajo la CLABE" value={account.clabeNote} def={D.clabeNote} onChange={(v) => set('clabeNote', v)} maxLength={60} />
+      )}
 
       <div className="space-y-2 border-t border-slate-800 pt-3">
         <Toggle label="Mostrar número de cuenta" checked={account.showAccount} def={D.showAccount} onChange={(v) => set('showAccount', v)} />

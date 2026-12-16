@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: Settings = {
     bank: 'BBVA México',
     clabe: '012180000012345674',
     clabeGrouping: 'bank',
+    clabeNote: 'Escríbela toda junta, sin espacios',
     accountNumber: '0012345678',
     showAccount: false,
     card: '',
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
     exampleName: 'JUAN',
     prefix: '',
     instruction: 'Escribe la fecha de tu compra y tu nombre',
+    note: 'Sin acentos ni ñ (escribe N)',
   },
   qr: {
     show: true,
@@ -50,8 +52,8 @@ export const DEFAULT_SETTINGS: Settings = {
     title: '¿Cómo pagar?',
     items: [
       'Abre la app de tu banco y elige «Transferir» a otro banco (SPEI).',
-      'Escanea el QR con la cámara para copiar la CLABE, o escríbela.',
-      'En el concepto escribe la fecha de tu compra y tu nombre.',
+      'Escanea el QR para copiar la CLABE, o escríbela toda junta, sin espacios.',
+      'En el concepto escribe la fecha de tu compra y tu nombre, sin acentos ni ñ.',
       'Muéstranos el comprobante al terminar.',
     ],
   },

@@ -285,6 +285,8 @@ export default function ControlPanel({
               maxLength={120}
               multiline
             />
+            <TextField label="Nota del concepto" value={concept.note} def={D.concept.note} onChange={(v) => setConcept('note', v)} maxLength={60} />
+            <p className="text-[10px] text-slate-500">Muchos bancos rechazan acentos y ñ en el concepto; el ejemplo de la hoja ya va sin ellos.</p>
           </Section>
         );
 

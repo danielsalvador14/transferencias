@@ -36,6 +36,8 @@ export interface Account {
   bank: string;
   clabe: string;
   clabeGrouping: ClabeGrouping;
+  /** Nota bajo la CLABE cuando se muestra agrupada (ej. «escríbela toda junta»). Vacía = sin nota. */
+  clabeNote: string;
   accountNumber: string;
   showAccount: boolean;
   card: string;
@@ -55,6 +57,8 @@ export interface Concept {
   prefix: string;
   /** Instrucción que acompaña al ejemplo en la hoja. */
   instruction: string;
+  /** Nota bajo el ejemplo (ej. «sin acentos ni ñ»). Vacía = sin nota. */
+  note: string;
 }
 
 // ---- QR ----

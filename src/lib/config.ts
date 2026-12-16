@@ -44,6 +44,7 @@ export function normalizeSettings(raw: unknown): Settings {
     holder: text(a.holder, 80),
     bank: text(a.bank, 60),
     clabe: text(a.clabe, 30),
+    clabeNote: text(a.clabeNote, 60),
     accountNumber: text(a.accountNumber, 30),
     card: text(a.card, 30),
     clabeGrouping: oneOf(a.clabeGrouping, ['bank', 'fours', 'none'], D.account.clabeGrouping),
@@ -56,6 +57,7 @@ export function normalizeSettings(raw: unknown): Settings {
     exampleName: text(c.exampleName, 20),
     prefix: text(c.prefix, 20),
     instruction: text(c.instruction, 120),
+    note: text(c.note, 60),
   };
 
   const q = s.qr;

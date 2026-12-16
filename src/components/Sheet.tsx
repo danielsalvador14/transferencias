@@ -112,6 +112,9 @@ const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet({ settings, 
             <div style={{ ...big(31), fontVariantNumeric: 'tabular-nums', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
               {clabe ? formatClabe(clabe, account.clabeGrouping) : '—'}
             </div>
+            {clabe && account.clabeGrouping !== 'none' && account.clabeNote.trim() && (
+              <div style={{ fontSize: pt(10), fontWeight: body.strong, color: muted, marginTop: '0.05cm' }}>{account.clabeNote}</div>
+            )}
           </div>
           {(account.showAccount || account.showCard) && (
             <div style={{ display: 'flex', gap: '0.8cm', flexWrap: 'wrap' }}>
@@ -180,6 +183,7 @@ const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet({ settings, 
                 ))}
               </div>
             </div>
+            {concept.note.trim() && <div style={{ fontSize: pt(10), fontWeight: body.strong, color: muted }}>{concept.note}</div>}
           </div>
         </section>
 

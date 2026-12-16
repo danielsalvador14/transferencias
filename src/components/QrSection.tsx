@@ -3,15 +3,16 @@ import { Section, Slider, ColorField, Segmented, Toggle, FieldLabel, TextField }
 import ImageUpload from './ImageUpload';
 import { DEFAULT_SETTINGS } from '../lib/defaults';
 import { QR_PRESETS } from '../lib/qrIcons';
-import { MAX_COVERED, QR_ICON_MAX_PCT, buildQr } from '../lib/qr';
+import { MAX_COVERED, QR_ICON_MAX_PCT, QR_MIN_MODULE_MM, QUIET_ZONE, buildQr } from '../lib/qr';
 import { QR_MIN_CONTRAST, contrast } from '../lib/colors';
 import { QR_MIN_CM, type Geometry } from '../lib/dimensions';
-import { clabeStatus, digitsOnly } from '../lib/banking';
-import type { Logo, QrCfg, QrIconSource } from '../lib/types';
+import { clabeStatus } from '../lib/banking';
+import { COPY_HOLDER_MAX, qrPayload } from '../lib/copyLink';
+import type { Account, Logo, QrCfg, QrContent, QrIconSource } from '../lib/types';
 
 interface QrSectionProps {
   qr: QrCfg;
-  clabe: string;
+  account: Pick<Account, 'clabe' | 'holder'>;
   geo: Geometry;
   upload: Logo | null;
   onQr: (qr: QrCfg) => void;
@@ -20,26 +21,56 @@ interface QrSectionProps {
 
 const D = DEFAULT_SETTINGS.qr;
 
+const CONTENTS: readonly { value: QrContent; label: string }[] = [
+  { value: 'link', label: 'Enlace para copiar' },
+  { value: 'clabe', label: 'Solo la CLABE' },
+];
+
 const SOURCES: readonly { value: QrIconSource; label: string }[] = [
   { value: 'preset', label: 'Ícono' },
   { value: 'upload', label: 'Imagen propia' },
   { value: 'none', label: 'Ninguno' },
 ];
 
-export default function QrSection({ qr, clabe, geo, upload, onQr, onUpload }: QrSectionProps) {
+export default function QrSection({ qr, account, geo, upload, onQr, onUpload }: QrSectionProps) {
   const set = <K extends keyof QrCfg>(k: K, v: QrCfg[K]) => onQr({ ...qr, [k]: v });
-  const status = clabeStatus(clabe);
-  const digits = digitsOnly(clabe);
+  const status = clabeStatus(account.clabe);
+  const payload = qrPayload(qr.content, account);
   const withIcon = qr.iconSource === 'preset' || (qr.iconSource === 'upload' && upload !== null);
-  const covered = useMemo(() => (digits && withIcon ? buildQr(digits, qr.iconPct).covered : 0), [digits, withIcon, qr.iconPct]);
+  const matrix = useMemo(() => (payload ? buildQr(payload, withIcon ? qr.iconPct : 0) : null), [payload, withIcon, qr.iconPct]);
+  const covered = matrix?.covered ?? 0;
+  /** Lado de cada módulo impreso, en mm: el enlace hace el QR más denso que la CLABE sola. */
+  const moduleMm = matrix ? (qr.sizeCm * 10) / (matrix.size + QUIET_ZONE * 2) : Infinity;
+  const holderCut = account.holder.trim().length > COPY_HOLDER_MAX;
   const lowContrast = contrast(qr.color, '#ffffff') < QR_MIN_CONTRAST;
 
   return (
     <Section>
-      <p className="text-[11px] leading-relaxed text-slate-400">
-        El QR contiene solo los 18 dígitos de la CLABE. Al escanearlo con la cámara, el celular muestra el número con la opción <b>Copiar</b>.
-        No necesita internet.
-      </p>
+      <div>
+        <FieldLabel value={qr.content} def={D.content} onReset={(v) => set('content', v)}>
+          Contenido del QR
+        </FieldLabel>
+        <Segmented options={CONTENTS} value={qr.content} onChange={(v) => set('content', v)} />
+      </div>
+      {qr.content === 'link' ? (
+        <>
+          <p className="text-[11px] leading-relaxed text-slate-400">
+            Al escanearlo se abre una página con la CLABE y el titular, cada uno con su botón <b>Copiar</b>. Funciona igual en cualquier celular,
+            pero necesita internet. Los datos van en el propio enlace (después del «#») y no se envían a ningún servidor.
+          </p>
+          {payload && (
+            <a href={payload} target="_blank" rel="noreferrer" className="block break-all rounded-md bg-slate-900 px-2 py-1.5 font-mono text-[10px] text-slate-400 hover:text-amber-300">
+              {payload}
+            </a>
+          )}
+          {holderCut && <p className="text-[10.5px] text-amber-300">El titular pasa de {COPY_HOLDER_MAX} caracteres: en el enlace se recorta.</p>}
+        </>
+      ) : (
+        <p className="text-[11px] leading-relaxed text-slate-400">
+          El QR contiene solo los 18 dígitos de la CLABE y no necesita internet. Cada app de cámara decide qué hacer con el número: algunas
+          ofrecen <b>Copiar</b> y otras lo buscan en Google.
+        </p>
+      )}
       {status !== 'ok' && (
         <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px] text-red-200">
           {status === 'empty' ? 'Sin CLABE no se dibuja el QR.' : 'La CLABE no es válida: el QR copiaría un número equivocado. Revísala en «Datos bancarios».'}
@@ -58,6 +89,11 @@ export default function QrSection({ qr, clabe, geo, upload, onQr, onUpload }: Qr
         display={`${qr.sizeCm.toFixed(1)} cm`}
       />
       {qr.sizeCm < QR_MIN_CM && <p className="text-[10.5px] text-amber-300">Menos de {QR_MIN_CM} cm puede costar trabajo leerlo desde lejos.</p>}
+      {qr.sizeCm >= QR_MIN_CM && moduleMm < QR_MIN_MODULE_MM && (
+        <p className="text-[10.5px] text-amber-300">
+          Cada cuadrito del QR mide {moduleMm.toFixed(2)} mm: con el enlace el código es más denso. Hazlo más grande o acorta el titular.
+        </p>
+      )}
       <ColorField label="Color del QR" value={qr.color} def={D.color} onChange={(v) => set('color', v)} />
       {lowContrast && <p className="text-[10.5px] text-amber-300">Color muy claro: usa uno oscuro para que todos los celulares lo lean.</p>}
 

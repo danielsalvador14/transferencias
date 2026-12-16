@@ -61,6 +61,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const q = s.qr;
   s.qr = {
     ...q,
+    content: oneOf(q.content, ['link', 'clabe'], D.qr.content),
     sizeCm: clamp(q.sizeCm, 3, 15, D.qr.sizeCm),
     color: isHexColor(q.color) ? q.color : D.qr.color,
     iconColor: isHexColor(q.iconColor) ? q.iconColor : D.qr.iconColor,

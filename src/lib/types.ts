@@ -61,9 +61,15 @@ export interface Concept {
 /** Imagen del centro del QR: ícono prediseñado, imagen subida o ninguna. */
 export type QrIconSource = 'preset' | 'upload' | 'none';
 export type QrPresetId = 'calcetin' | 'bolsa' | 'corazon' | 'estrella' | 'banco';
+/**
+ * Qué entrega el QR: `link` = enlace a la página «copiar» (CLABE y titular, con botones
+ * para copiar); `clabe` = solo los 18 dígitos (sin internet, pero cada celular decide qué hacer).
+ */
+export type QrContent = 'link' | 'clabe';
 
 export interface QrCfg {
   show: boolean;
+  content: QrContent;
   sizeCm: number;
   color: string;
   iconSource: QrIconSource;

@@ -6,7 +6,7 @@ import { LogoView } from './ImageUpload';
 import type { Logo, QrCfg } from '../lib/types';
 
 interface QrCodeProps {
-  /** Texto que entrega el QR (los 18 dígitos de la CLABE). */
+  /** Texto que entrega el QR (`qrPayload`: enlace a la página «copiar» o la CLABE). */
   value: string;
   cfg: QrCfg;
   /** Imagen propia para el centro (si `cfg.iconSource` es 'upload'). */

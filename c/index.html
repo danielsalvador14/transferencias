@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Página personal de datos bancarios: que no la indexen ni la enlacen con la dirección completa. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <title>Copiar datos para transferencia</title>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Datos para transferencia</h1>
+
+      <section id="data" hidden>
+        <div class="field">
+          <span class="label">CLABE interbancaria <span id="bank"></span></span>
+          <span class="value clabe" id="clabe"></span>
+          <button type="button" class="copy primary" data-copy="clabe">Copiar CLABE</button>
+        </div>
+
+        <div class="field" id="holder-field" hidden>
+          <span class="label">Titular</span>
+          <span class="value" id="holder"></span>
+          <button type="button" class="copy" data-copy="holder">Copiar nombre</button>
+        </div>
+
+        <p class="warn" id="invalid" hidden>Esta CLABE no pasa la validación: compárala con la hoja impresa antes de transferir.</p>
+        <p class="hint">Pega los datos en la app de tu banco, en «Transferir» a otro banco (SPEI).</p>
+      </section>
+
+      <p class="warn" id="empty" hidden>Este enlace no trae datos. Escanea de nuevo el QR de la hoja.</p>
+    </main>
+
+    <script type="module" src="/src/copy/main.ts"></script>
+  </body>
+</html>

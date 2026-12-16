@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   qr: {
     show: true,
+    content: 'link',
     sizeCm: 6.5,
     color: '#111827',
     iconSource: 'preset',

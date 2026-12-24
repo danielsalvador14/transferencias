@@ -141,10 +141,11 @@ versión en línea, descarga la configuración y cárgala allá.
 <summary><b>Ver archivo por archivo</b></summary>
 
 ```
+.core-ai/                  reglas compartidas y receta de repositorios (submódulo)
 c/
   index.html               página «copiar» que abre el QR (CLABE y titular con botón Copiar)
 docs/
-  conventions.md           reglas de branches, merge requests, código y datos bancarios
+  conventions.md           reglas propias del proyecto (datos bancarios)
   media/                   portada, GIF e imágenes de este README
 public/
   favicon.svg              ícono de la pestaña del navegador
@@ -183,4 +184,6 @@ src/
 
 </details>
 
-Para contribuir, sigue [docs/conventions.md](docs/conventions.md).
+Para contribuir, sigue las [reglas compartidas](https://github.com/danielsalvador14/core-ai/tree/main/reglas)
+y las [propias del proyecto](docs/conventions.md). Después de clonar, `git submodule update --init` descarga las
+reglas en `.core-ai/` (la app compila sin ellas).
